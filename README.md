@@ -3,7 +3,7 @@
 ![License](https://img.shields.io/badge/license-MIT-green)
 ![Bash](https://img.shields.io/badge/Bash-script-121011?logo=gnubash&logoColor=white)
 ![Platform](https://img.shields.io/badge/Linux-forense-FCC624?logo=linux&logoColor=black)
-![Version](https://img.shields.io/badge/version-1.0.0-blue)
+![Version](https://img.shields.io/badge/version-3.0-blue)
 
 ## Descripción
 
