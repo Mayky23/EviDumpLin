@@ -2,6 +2,18 @@
 
 El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/).
 
+## [3.1] - 2026-12-25
+
+### Cambiado
+- La recolección sigue el orden de volatilidad (RFC 3227). Antes la memoria era lo último, cuando los demás comandos ya la habían alterado.
+
+### Corregido
+- Si un comando no está instalado se dice así, en lugar de "falló con código 127".
+- Los avisos que incluían un comando con `\n` o `\0` se mostraban partidos.
+
+### Añadido
+- Pruebas en `tests/`.
+
 ## [3.0] - 2026-10-01
 
 Este archivo empieza en la versión 3.0. Qué incluye:
@@ -26,4 +38,5 @@ Sus cambios están en el [historial de commits](https://github.com/Mayky23/EviDu
 | 1.1 | 2025-01-31 |
 | 1.0 | 2025-01-28 |
 
+[3.1]: https://github.com/Mayky23/EviDumpLin/releases/tag/v3.1.0
 [3.0]: https://github.com/Mayky23/EviDumpLin/releases/tag/v3.0.0

@@ -2,7 +2,7 @@
 # ==============================================================================
 # EviDump - Recolección de Evidencias Forenses para Linux
 # ==============================================================================
-# Version: 3.0
+# Version: 3.1
 # Autor: MARH 
 
 # Nota: no se usa "set -e". En una recolección forense un fallo aislado
@@ -10,7 +10,7 @@
 # adquisición completa; los errores relevantes se controlan explícitamente.
 
 # Variables globales
-VERSION="3.0"
+VERSION="3.1"
 LOG_FILE=""
 STARTED_AT=$(date +%s)
 SCRIPT_PATH=$(dirname "$(readlink -f "$0")")
@@ -72,7 +72,7 @@ log() {
     
     # Si el log file está definido, escribir ahí
     if [ -n "$LOG_FILE" ]; then
-        echo "[$timestamp] [$level] $message" >> "$LOG_FILE"
+        printf '[%s] [%s] %s\n' "$timestamp" "$level" "$message" >> "$LOG_FILE"
     fi
     
     # Los mensajes DEBUG solo se guardan en el archivo de log
@@ -84,22 +84,22 @@ log() {
         fi
         case "$level" in
             INFO)
-                echo -e "${GREEN}[INFO]${NC} $message"
+                printf '%b %s\n' "${GREEN}[INFO]${NC}" "$message"
                 ;;
             WARNING)
-                echo -e "${YELLOW}[WARNING]${NC} $message"
+                printf '%b %s\n' "${YELLOW}[WARNING]${NC}" "$message"
                 ;;
             ERROR)
-                echo -e "${RED}[ERROR]${NC} $message"
+                printf '%b %s\n' "${RED}[ERROR]${NC}" "$message"
                 ;;
             DEBUG)
-                echo -e "${MAGENTA}[DEBUG]${NC} $message"
+                printf '%b %s\n' "${MAGENTA}[DEBUG]${NC}" "$message"
                 ;;
             SUCCESS)
-                echo -e "${GREEN}[SUCCESS]${NC} $message"
+                printf '%b %s\n' "${GREEN}[SUCCESS]${NC}" "$message"
                 ;;
             *)
-                echo -e "[LOG] $message"
+                printf '[LOG] %s\n' "$message"
                 ;;
         esac
     fi
@@ -305,27 +305,29 @@ run_and_save() {
         echo "===================================================="
     } > "${outfile}"
     
-    # Ejecutar comando con timeout para evitar bloqueos
+    # Ejecutar comando con timeout (si está disponible) para evitar bloqueos
+    local exit_code=0
     if command_exists "timeout"; then
-        # Usar timeout para limitar la duración del comando
-        timeout "$timeout_value" bash -c "$cmd" >> "${outfile}" 2>&1 || {
-            local exit_code=$?
-            if [ $exit_code -eq 124 ]; then
-                echo "ADVERTENCIA: El comando excedió el tiempo límite de ${timeout_value}s y fue terminado." >> "${outfile}"
-                log "WARNING" "El comando '$cmd' excedió el tiempo límite y fue terminado"
-            else
-                echo "ERROR: El comando falló con código de salida $exit_code" >> "${outfile}"
-                log "WARNING" "El comando '$cmd' falló con código $exit_code"
-            fi
-        }
+        timeout "$timeout_value" bash -c "$cmd" >> "${outfile}" 2>&1 || exit_code=$?
     else
-        # Si no está disponible timeout, ejecutar normalmente
-        eval "$cmd" >> "${outfile}" 2>&1 || {
-            local exit_code=$?
+        bash -c "$cmd" >> "${outfile}" 2>&1 || exit_code=$?
+    fi
+    
+    case "$exit_code" in
+        0) ;;
+        124)
+            echo "ADVERTENCIA: El comando excedió el tiempo límite de ${timeout_value}s y fue terminado." >> "${outfile}"
+            log "WARNING" "El comando '$cmd' excedió el tiempo límite y fue terminado"
+            ;;
+        127)
+            echo "ERROR: El comando no está instalado en este sistema" >> "${outfile}"
+            log "WARNING" "No se pudo ejecutar '$cmd': el comando no está instalado"
+            ;;
+        *)
             echo "ERROR: El comando falló con código de salida $exit_code" >> "${outfile}"
             log "WARNING" "El comando '$cmd' falló con código $exit_code"
-        }
-    fi
+            ;;
+    esac
     
     # Agregar un separador al final
     echo -e "\n\n" >> "${outfile}"
@@ -1138,20 +1140,21 @@ main() {
     setup_directories
     trap on_interrupt INT TERM
     
-    # Generar identificación del sistema
-    generate_system_id
-    
-    # Recolectar información en orden lógico
-    collect_system_info
+    # Orden de volatilidad (RFC 3227): primero lo que antes se pierde o se altera.
+    # La memoria va delante de todo porque cada comando que se ejecuta la modifica.
+    collect_memory_image
     collect_process_info
+    collect_network_info
     collect_user_info
     collect_service_info
-    collect_network_info
-    collect_logs
-    collect_suspicious_files
+    
+    # Datos estables. generate_system_id lee todo /bin, por eso no va antes.
+    generate_system_id
+    collect_system_info
     collect_device_info
+    collect_logs
     collect_app_info
-    collect_memory_image
+    collect_suspicious_files
     
     # Generar resumen
     generate_summary
