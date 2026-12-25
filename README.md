@@ -1,5 +1,10 @@
 # 🔍💾 EviDumpLin - Herramienta de Recolección de Evidencias Forenses para Linux
 
+![License](https://img.shields.io/badge/license-MIT-green)
+![Bash](https://img.shields.io/badge/Bash-script-121011?logo=gnubash&logoColor=white)
+![Platform](https://img.shields.io/badge/Linux-forense-FCC624?logo=linux&logoColor=black)
+![Version](https://img.shields.io/badge/version-1.0.0-blue)
+
 ## Descripción
 
 EviDumpLin es un script avanzado para la recolección de evidencias forenses en sistemas Linux, diseñado para recopilar información exhaustiva del sistema durante investigaciones de incidentes y análisis forenses. La herramienta organiza los datos críticos del sistema en directorios categorizados, preservando la integridad de las evidencias.
@@ -104,3 +109,9 @@ La captura de RAM es opcional y se realiza si se detecta alguna de estas herrami
 3. **fmem**: si el dispositivo `/dev/fmem` está disponible.
 
 Se requiere espacio libre en el destino de al menos el tamaño de la RAM más un 10%.
+
+---
+
+## Licencia
+
+Distribuido bajo licencia [MIT](LICENSE). © 2026 Miguel Ángel Roldán de Haro ([Mayky23](https://github.com/Mayky23)).
